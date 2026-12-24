@@ -1,5 +1,7 @@
 # Scripts
 
+**These are a record of one move, not tools to run again.** The machines they were written for no longer exist in that form.
+
 As used on 2026-12-24, with this home's names and addresses in them. **Read one before you run it, and change those first.** They stop
 when something isn't as expected, but `optiplex-to-node.sh --install` erases a drive.
 

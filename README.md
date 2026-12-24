@@ -33,7 +33,7 @@ Last brought up to date 2026-12-24, 21:30.
 | Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
 | Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@192.168.0.11`, `https://192.168.0.11:8006` | `ssh krist@raspi` | At the machine |
 
-The modem is the gateway, `192.168.0.1`. SSH takes keys only. Away from home, everything is reached over Tailscale. No ports are opened.
+The modem is the gateway, `192.168.0.1`. SSH takes keys only, except on `pve2`, which still accepts root's password. Away from home, everything is reached over Tailscale. No ports are opened.
 
 ## What runs in Proxmox
 
