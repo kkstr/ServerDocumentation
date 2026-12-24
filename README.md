@@ -7,7 +7,7 @@ How the systems work together, and what it takes to rebuild them. Context only: 
 
 **Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
 
-Last brought up to date 2026-12-24, 21:30.
+Last brought up to date 2026-12-25, 09:45.
 
 ## State
 
@@ -18,7 +18,8 @@ Last brought up to date 2026-12-24, 21:30.
 | `pve2`, the second node | Running since 2026-12-24, with container 110. Not on Tailscale, and still allows SSH passwords |
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. The Pi gives the third vote since that night: [how, and what to do in an emergency](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md) |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
-| Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, both guests and the Pi |
+| `nas`, container 112 | On `pve` since 2026-12-25. Photos and files for the home. See [guests/nas](guests/nas/README.md) |
+| Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, `vault`, `pihole` and the Pi, not yet of `nas` |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
 | Watching both nodes from the Pi | Since 2026-12-24 at 20:55. Each node also reports its own health every 5 minutes |
 
@@ -44,6 +45,7 @@ One program per guest (k, 2026-12-24). A simple one is described in [guests/](gu
 | --- | --- | --- | --- | --- |
 | VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300 | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
 | Container 110 | `pihole` | Debian 13 with Pi-hole | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
+| Container 112 | `nas` | Debian 13 with Samba: photos and files | On `pve`. `192.168.0.15` | 2 threads, 1 GB, 8 GB disk, 500 GB thin volume for the files |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
 identity and vault. Its network card has a new hardware address, and its home address is set inside it.
@@ -56,19 +58,21 @@ flowchart LR
     subgraph CLUSTER["Proxmox"]
         subgraph PVE["pve"]
             VAULT["VM 100 vault: PDMLite"]
+            NAS["Container 112 nas: Samba"]
         end
         subgraph PVE2["pve2"]
             HOLE["Container 110 pihole"]
         end
     end
     HOUSE["Devices at home"] -->|"names"| HOLE
+    HOUSE -->|"photos and files"| NAS
     PI["raspi: Gatus, dashboard"] -->|"is it up?"| VAULT
     PI -->|"email"| K["k"]
 ```
 
 **If one stops**
 
-- **`pve`:** the vault stops. Files that are checked out stay editable on the PC.
+- **`pve`:** the vault stops, and so do the photos and files on `nas`. Files that are checked out stay editable on the PC.
 - **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running.
 - **After a power cut,** `vault` starts when `pve` and either `pve2` or the Pi are back. If neither can be turned on, on `pve`:
   `bash /root/qdevice/qdevice-nodes.sh --alone`. `pvecm expected 1` no longer helps.
