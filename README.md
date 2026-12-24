@@ -7,14 +7,14 @@ How the systems work together, and what it takes to rebuild them. Context only: 
 
 **Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
 
-Last brought up to date 2026-12-24, 21:00.
+Last brought up to date 2026-12-24, 21:30.
 
 ## State
 
 | Part | State |
 | --- | --- |
 | `pve`, the first node | Running |
-| `vault`, VM 100: PDMLite. The old Pi-hole is still on it, until k runs its removal | Running on `pve` since 2026-12-24 |
+| `vault`, VM 100: PDMLite. The old Pi-hole was removed on 2026-12-24 | Running on `pve` since 2026-12-24 |
 | `pve2`, the second node | Running since 2026-12-24, with container 110. Not on Tailscale, and still allows SSH passwords |
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. **No third vote yet** |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
@@ -76,8 +76,7 @@ flowchart LR
 
 1. A backup of VM 100 on another machine, with a restore that has been tried.
 2. A third vote for the cluster: a QDevice on the Pi (k, 2026-12-24). Being prepared.
-3. Removing the old Pi-hole from `vault`.
-4. Deleting the packs with secrets: `/root/move` on `pve`.
+3. Deleting the packs with secrets: `/root/move` on `pve`.
 
 ## Where the details are
 

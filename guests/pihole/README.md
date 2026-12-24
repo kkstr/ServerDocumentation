@@ -4,7 +4,7 @@ Pi-hole answers name lookups and refuses the ones for ads and trackers. It has a
 repository of its own, because it is simple (k, 2026-12-24). This folder is all there is about it. The settings are Claude's proposal.
 
 **State on 2026-12-24, evening:** the whole house uses it since 20:21, when the modem was set to hand it out as the only DNS server. So a restart
-of the container or of `pve2` stops names in the house. The old one on `vault` is still there.
+of the container or of `pve2` stops names in the house. The old one on `vault` was removed the same evening.
 
 | | |
 | --- | --- |
@@ -21,9 +21,9 @@ of the container or of `pve2` stops names in the house. The old one on `vault` i
 | Way in | On `pve2`: `pct enter 110`. It has no SSH |
 | Starts | With `pve2`. **After both nodes were off, only once both are on:** without a third vote, neither starts anything alone |
 
-## Still to do, in this order
+## Still to do
 
-1. **Point the Pi at it, before the old one goes.** With VaultAssist's new files copied to the Pi, k runs there:
+1. **Point the Pi at it.** Until then it still checks the old one and sends false alarms. With VaultAssist's new files copied to the Pi, k runs there:
 
    ```bash
    sudo bash ~/VaultAssist/setup/gatus.sh --apply && sudo bash ~/VaultAssist/setup/dashboard.sh --apply
@@ -31,13 +31,12 @@ of the container or of `pve2` stops names in the house. The old one on `vault` i
 
    `http://raspi` should then show Pi-hole green, with its numbers. If it says that Pi-hole refuses the password, make a new app password (**Settings >
    Web interface / API > Expert > Configure app password**) and run `sudo bash ~/VaultAssist/setup/dashboard.sh --apply --new-keys`.
-2. **Set every device back to automatic DNS that has `192.168.0.110` set by hand,** such as the main PC. It can't look up names once the old one is gone.
-3. [Remove the old one](#removing-the-old-one).
+2. **The main PC's Wi-Fi** still has `192.168.0.110` set by hand. It can't look up names until it is back on automatic DNS.
 
 The dashboard signs in over `https` and trusts only this container's certificate, so its password isn't readable on the home network. A
 browser on port 8080 does send the password unencrypted.
 
-## Removing the old one
+## Removing the old one (done 2026-12-24)
 
 [remove-from-vault.sh](remove-from-vault.sh) removes Pi-hole from `vault`: its container, settings, history of lookups, image, network, password file,
 kernel setting (`ip_nonlocal_bind`) and files in `~/VaultServer`. Docker stays, because PDMLite's upgrades are built in it. It refuses unless the new
@@ -121,4 +120,4 @@ On 2026-12-24:
   them blocked. An ad name gives `0.0.0.0` over UDP and TCP.
 - An asker from outside the home network gets no answer.
 - On `pve2` it answered 5 seconds after a restart of the container. A restart of the node has not been tried.
-- `remove-from-vault.sh` only against stand-ins for Docker, not yet on `vault`.
+- `remove-from-vault.sh`, run by k on `vault`. Afterwards its processes, ports 53 and 8080, files and kernel setting were gone, and the vault was healthy.
