@@ -1,7 +1,8 @@
 #!/bin/bash
 # On pve: gives the unpacked system its network settings as VM 100, and stops false alarms about hardware a VM doesn't have.
 set -euo pipefail
-. /root/move/vm-disk.sh
+. /root/move/vm-disk.sh # It sets m, the folder that the disk is mounted on.
+: "${m:?}"
 vm_mount; trap vm_umount EXIT
 mac=$(qm config 100 | sed -n 's/^net0: virtio=\([^,]*\),.*/\1/p' | tr A-Z a-z)
 cat > $m/etc/netplan/00-installer-config.yaml <<EON
