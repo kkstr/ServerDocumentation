@@ -20,7 +20,7 @@ Last brought up to date 2026-12-24, 21:30.
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, both guests and the Pi |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
-| Watching both nodes from the Pi | Written, not installed |
+| Watching both nodes from the Pi | Since 2026-12-24 at 20:55. Each node also reports its own health every 5 minutes |
 
 ## Machines
 
