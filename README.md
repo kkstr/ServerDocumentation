@@ -14,10 +14,10 @@ Last brought up to date 2026-12-24, 20:15.
 | Part | State |
 | --- | --- |
 | `pve`, the first node | Running |
-| `vault`, VM 100: PDMLite and, for now, Pi-hole | Running on `pve` since 2026-12-24 |
+| `vault`, VM 100: PDMLite. The old Pi-hole is still there | Running on `pve` since 2026-12-24 |
 | `pve2`, the second node | Running since 2026-12-24, with container 110. Not on Tailscale, and still allows SSH passwords |
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. **No third vote yet** |
-| `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11, being tested on a temporary address, `192.168.0.13`. The one on `vault` still runs too |
+| `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11, at `192.168.0.13`. The old one on `vault` still runs, and will be removed (k, 2026-12-24) |
 | Modem | On its own DNS since 2026-12-24 evening, so the house doesn't use Pi-hole until it is pointed at it again |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
 | Watching `pve` from the Pi | Written, not installed |
@@ -40,7 +40,7 @@ The modem is the gateway, `192.168.0.1`. SSH takes keys only. Away from home, ev
 | ID | Name | What | Address | Size |
 | --- | --- | --- | --- | --- |
 | VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300, Pi-hole in Docker for now | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
-| Container 110 | `pihole` | Debian 13 with Pi-hole. Being tested | On `pve2`. `192.168.0.13` for now, meant to take over `192.168.0.110` | 2 threads, 1 GB, 8 GB disk |
+| Container 110 | `pihole` | Debian 13 with Pi-hole. Being tested | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
 identity and vault. Its network card has a new hardware address, and its home address is set inside it.
