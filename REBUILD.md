@@ -26,7 +26,7 @@ pvecm delnode pve2      # the lost one's name
 
 ## 1. `pve`, the first node
 
-Done by k. How the RAID was set up isn't recorded.
+Done by k. The drives are in RAID 10 on the PERC H730, one virtual drive of 1.1 TB. Make that in the controller first. The exact settings aren't recorded.
 
 1. Install Proxmox VE from its ISO: name `pve`, address `192.168.0.10/24`, gateway `192.168.0.1`, DNS `9.9.9.9` (not Pi-hole, which runs
    in this cluster). Default storage: `local` and `local-lvm`.

@@ -28,7 +28,7 @@ Last brought up to date 2026-12-24, 21:30.
 | --- | --- | --- | --- | --- |
 | Role | Runs the virtual machines and containers | Second node | Watches everything, sends email alerts, backup way in | CAD, and building the software |
 | Hardware | Dell PowerEdge T630, two Xeon E5-2640 v3 (32 threads), 54 GB memory seen | Dell OptiPlex 5000 SFF, i5-12500T (12 threads), 16 GB memory. It was `vault` until 2026-12-24 | Raspberry Pi 4, 4 GB | Ryzen 7 7800X3D, RTX 5080 |
-| Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. The RAID level isn't recorded | One 256 GB NVMe, 44% of its rated life used | Not recorded here | Not recorded here |
+| Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. RAID 10 (k). Eight are 300 GB and one is 600 GB, which may be a spare | One 256 GB NVMe, 44% of its rated life used | Not recorded here | Not recorded here |
 | System | Proxmox VE 9.3.1 | Proxmox VE 9.3.1 | Debian 13 | Windows, SOLIDWORKS |
 | Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
 | Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@192.168.0.11`, `https://192.168.0.11:8006` | `ssh krist@raspi` | At the machine |
