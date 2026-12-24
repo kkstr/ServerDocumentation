@@ -105,7 +105,7 @@ The first four set their address themselves. The reservation keeps the modem fro
 
 ## 7. The main PC
 
-Install the add-in from the same PDMLite commit as the server, `9799ab2` today. The server's address is `http://100.109.203.88:7300`.
+Install the add-in from the same PDMLite commit as the server, `3129f02` today. The server's address is `http://100.109.203.88:7300`.
 
 ## Check
 
