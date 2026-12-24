@@ -23,7 +23,7 @@ of the container or of `pve2` stops names in the house. The old one on `vault` w
 
 ## Still to do
 
-1. **Point the Pi at it.** Until then it still checks the old one and sends false alarms. With VaultAssist's new files copied to the Pi, k runs there:
+1. Pointing the Pi at it: done 2026-12-24. After a rebuild, with VaultAssist's files copied to the Pi, k runs there:
 
    ```bash
    sudo bash ~/VaultAssist/setup/gatus.sh --apply && sudo bash ~/VaultAssist/setup/dashboard.sh --apply
