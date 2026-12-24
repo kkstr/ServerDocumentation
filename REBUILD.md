@@ -7,6 +7,23 @@
 **What can't be rebuilt:** the vault's files and their history. There is no backup yet, so if `pve`'s drives are lost, so are they. The main PC
 only has the current version of the files that were opened there.
 
+**First, names.** The modem hands out Pi-hole, which runs in this cluster. If it is down, nothing at home can look up a name, so nothing can be
+downloaded. At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. Step 5 undoes that. The names `pve`, `vault` and `raspi` only work with
+Tailscale, so use the addresses below until it runs.
+
+## If only one node is lost
+
+The other keeps its guests running, but starts and changes nothing, because it has one vote of two. Only when the lost node is **really off
+and won't come back as it was**, on the one that is left (from Proxmox's documentation, not tried here):
+
+```bash
+pvecm expected 1        # until the next restart
+pvecm delnode pve2      # the lost one's name
+```
+
+- **`pve2` lost:** Pi-hole is gone. Do names, above, then `create.sh --apply` on `pve` (step 5), then steps 3 and 4 for a new node.
+- **`pve` lost:** the vault is gone without a backup. **Don't erase its drives:** they may still be readable.
+
 ## 1. `pve`, the first node
 
 Done by k. How the RAID was set up isn't recorded.
@@ -32,9 +49,16 @@ Done by k. How the RAID was set up isn't recorded.
 ## 2. `vault`, VM 100
 
 - **From a backup, once there is one:** restore it in Proxmox. Nothing else is needed.
-- **Without one:** make a VM (Ubuntu Server 26.04, UEFI, 8 threads, 14 GB, `192.168.0.110`) and follow
+- **Without one:** make a VM with the settings below and follow
   [VaultServer's RESTORE.md](https://github.com/kkstr/VaultServer/blob/main/RESTORE.md). The vault starts empty.
 - **From a real machine that still runs:** [scripts/machine-to-vm](scripts/README.md#machine-to-vm). Done 2026-12-24.
+
+| Setting | Value |
+| --- | --- |
+| System | Ubuntu Server 26.04, machine `q35`, UEFI (`ovmf`) with an EFI disk and Secure Boot's keys |
+| Processor and memory | 8 cores of type `x86-64-v3`, 14336 MB, no ballooning |
+| Disk | 245 GB on `local-lvm`, `virtio-scsi-single`, with discard, SSD and IO thread on |
+| Network | `virtio` on `vmbr0`, card `BC:24:11:33:29:AB`, so that the modem's reservation fits. Its address is `192.168.0.110` |
 
 Set it to start at boot. **Never run two copies of `vault`:** they share addresses and a Tailscale identity.
 
