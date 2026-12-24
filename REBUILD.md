@@ -13,12 +13,12 @@ Tailscale, so use the addresses below until it runs.
 
 ## If only one node is lost
 
-The other keeps its guests running, but starts and changes nothing, because it has one vote of two. Only when the lost node is **really off
-and won't come back as it was**, on the one that is left (from Proxmox's documentation, not tried here):
+The other keeps its guests running, and can still start and change them, as long as the Pi gives its vote. Only when the lost node is **really off
+and won't come back as it was**, on the one that is left (tried on throwaway systems, not here), with the Pi on:
 
 ```bash
-pvecm expected 1        # until the next restart
 pvecm delnode pve2      # the lost one's name
+pvecm qdevice remove    # the Pi's vote. Set it up again with the new node
 ```
 
 - **`pve2` lost:** Pi-hole is gone. Do names, above, then `create.sh --apply` on `pve` (step 5), then steps 3 and 4 for a new node.
@@ -75,7 +75,7 @@ Set it to start at boot. **Never run two copies of `vault`:** they share address
 1. On `pve`: `pvecm create home --link0 192.168.0.10`
 2. On `pve2`: `pvecm add 192.168.0.10`, with `pve`'s root password.
 3. `pvecm status` on either should list both.
-4. The third vote, if k chooses one.
+4. The third vote, on the Pi: the steps in [VaultAssist](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md).
 
 **If joining says "hostname verification failed",** the first node's certificate has an old address. On `pve`:
 `pvecm updatecerts --force && systemctl restart pveproxy pvedaemon`. **If it says 401,** the password isn't `pve`'s.
