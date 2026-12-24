@@ -87,7 +87,7 @@ Follow [its notes](guests/pihole/README.md#build-it-again), then
 
 ## 5a. Photos and files, container 112 (done 2026-12-25)
 
-Follow [its notes](guests/nas/README.md#build-it-again). The files themselves have no copy to bring back.
+Follow [its notes](https://github.com/kkstr/StorageServer#build-it-again). The files themselves have no copy to bring back.
 
 ## 5b. The modem's reserved addresses (done 2026-12-24)
 
