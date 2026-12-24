@@ -88,6 +88,11 @@ lists=$(docker exec pihole pihole-FTL sqlite3 /etc/pihole/gravity.db \
     'select (select count(*) from adlist), (select count(*) from domainlist)' 2>/dev/null || echo "not known")
 [ "$lists" = "2|0" ] || echo "NOTE: block lists | allowed and refused names here: $lists. The new one took over 2|0. If you changed something here
       after 17:45 on 2026-12-24, make the same change in the new one first."
+# Only a number, never which devices.
+askers=$(docker exec pihole pihole-FTL sqlite3 /etc/pihole/pihole-FTL.db \
+    "select count(distinct client) from queries where timestamp > strftime('%s','now') - 600" 2>/dev/null || echo "not known")
+echo "WARNING: a device with 192.168.0.110 or 100.109.203.88 set by hand as its DNS server can't look up names after this. Set it to
+      automatic first. Devices that asked the old Pi-hole in the last 10 minutes: $askers. This should be 0."
 echo
 if [ "$apply" = no ]; then
     echo "Nothing was changed."

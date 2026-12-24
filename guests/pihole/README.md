@@ -3,8 +3,8 @@
 Pi-hole answers name lookups and refuses the ones for ads and trackers. It has a small Linux container of its own on Proxmox, and no
 repository of its own, because it is simple (k, 2026-12-24). This folder is all there is about it. The settings are Claude's proposal.
 
-**State on 2026-12-24, evening:** the container runs and is tested. The modem hands out its own DNS, so no device at home uses Pi-hole yet. The old
-one on `vault` is still there.
+**State on 2026-12-24, evening:** the whole house uses it since 20:21, when the modem was set to hand it out as the only DNS server. So a restart
+of the container or of `pve2` stops names in the house. The old one on `vault` is still there.
 
 | | |
 | --- | --- |
@@ -20,11 +20,11 @@ one on `vault` is still there.
 | Way in | On `pve2`: `pct enter 110`. It has no SSH |
 | Starts | With `pve2`. **After both nodes were off, only once both are on:** without a third vote, neither starts anything alone |
 
-## Before the house uses it
+## Still to do, in this order
 
 1. **Reserve the address on the modem** (k), at `http://192.168.0.1`: `192.168.0.13` for network card `BC:24:11:E1:AD:25`. The container doesn't
-   ask the modem for its address, so without the reservation the modem could give the same one to another device. Which addresses it hands
-   out is not known. Nothing answered on this one before.
+   ask the modem for its address, and the modem hands out all of `192.168.0.2` to `.254`. **Without the reservation it can give the same address to
+   another device, and then names in the house fail.**
 2. **Point the Pi at it, before the old one goes.** With VaultAssist's new files copied to the Pi, k runs there:
 
    ```bash
@@ -33,8 +33,8 @@ one on `vault` is still there.
 
    `http://raspi` should then show Pi-hole green, with its numbers. If it says that Pi-hole refuses the password, make a new app password (**Settings >
    Web interface / API > Expert > Configure app password**) and run `sudo bash ~/VaultAssist/setup/dashboard.sh --apply --new-keys`.
-3. [Remove the old one](#removing-the-old-one).
-4. [Point the modem at it](#the-whole-house-through-the-modem).
+3. **Set every device back to automatic DNS that has `192.168.0.110` set by hand,** such as the main PC. It can't look up names once the old one is gone.
+4. [Remove the old one](#removing-the-old-one).
 
 The dashboard signs in over `https` and trusts only this container's certificate, so its password isn't readable on the home network. A
 browser on port 8080 does send the password unencrypted.
@@ -45,7 +45,8 @@ browser on port 8080 does send the password unencrypted.
 kernel setting (`ip_nonlocal_bind`) and files in `~/VaultServer`. Docker stays, because PDMLite's upgrades are built in it. It refuses unless the new
 Pi-hole answers and blocks and the vault answers. **There is no way back** except a snapshot or backup of `vault`.
 
-Settings were copied on 2026-12-24 at 17:45. The script says so if the number of lists or names has changed since then.
+Settings were copied on 2026-12-24 at 17:45. The script says so if the number of lists or names has changed since then, and how
+many devices still asked the old one in the last 10 minutes.
 
 With this folder copied to `vault`, k logs in to it and runs the check, then the removal:
 
@@ -58,12 +59,12 @@ It asks to type `remove pihole`. Afterwards ports 53 and 8080 are closed on `vau
 
 ## The whole house, through the modem
 
-The modem is a Telstra Smart Modem 4 (Sagemcom, profile `telstra_f5988`). It pointed at the old Pi-hole for part of 2026-12-24. Not done yet for this one.
+The modem is a Telstra Smart Modem 4 (Sagemcom, profile `telstra_f5988`). It has handed out this Pi-hole since 2026-12-24 at 20:21.
 
 **Its page can't do this by itself.** **Settings > DNS IPv4** only offers a list of public providers, and its two address boxes are read-only. It
-worked by choosing STATIC and Quad9, then changing `servers` in the page's own request to `/api/v1/dns/ipv4` from Quad9's addresses to
-Pi-hole's, now `192.168.0.13`. The modem accepted it (204), still showed it after a reload, and labelled it Quad9. **A modem update or reset may undo
-it**, and the label doesn't show whether it has.
+worked by choosing STATIC and another provider than the one shown, because **Apply** only works after a real change, and then changing the field
+`servers` in the page's own request to `/api/v1/dns/ipv4` to `192.168.0.13`. The request is form-encoded, not JSON. The modem answered 204. Its page
+labels it Cloudflare. **A modem update or reset may undo it**, and the label doesn't show whether it has.
 
 Devices switch when they renew their lease, up to a day, or when they reconnect. `ipconfig /all` on Windows should then name `192.168.0.13`, and
 `ad.doubleclick.net` should give `0.0.0.0`.
