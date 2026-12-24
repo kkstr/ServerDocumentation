@@ -1,0 +1,85 @@
+# k's servers
+
+How the systems work together, and what it takes to rebuild them. Context only: no secrets, CAD files or vault data.
+
+- **[REBUILD.md](REBUILD.md)**: from nothing to working again, in order.
+- **[scripts/](scripts/README.md)**: the scripts that built the Proxmox side.
+
+**Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
+
+Last brought up to date 2026-12-24, 19:55.
+
+## State
+
+| Part | State |
+| --- | --- |
+| `pve`, the first node | Running |
+| `vault`, VM 100: PDMLite and, for now, Pi-hole | Running on `pve` since 2026-12-24 |
+| `pve2`, the second node | Being installed. Not confirmed yet |
+| The cluster | **Not made yet.** `pve` stands alone until `pve2` joins |
+| `pihole`, container 110 | Being built and tested on a temporary address. The Pi-hole in use is still the one on `vault` |
+| Modem | On its own DNS since 2026-12-24 evening, so the house doesn't use Pi-hole until it is pointed at it again |
+| Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
+| Watching `pve` from the Pi | Written, not installed |
+
+## Machines
+
+| | `pve` | `pve2` | `raspi` | Main PC |
+| --- | --- | --- | --- | --- |
+| Role | Runs the virtual machines and containers | Second node | Watches everything, sends email alerts, backup way in | CAD, and building the software |
+| Hardware | Dell PowerEdge T630, two Xeon E5-2640 v3 (32 threads), 54 GB memory seen | Dell OptiPlex 5000 SFF, i5-12500T (12 threads), 16 GB memory | Raspberry Pi 4, 4 GB | Ryzen 7 7800X3D, RTX 5080 |
+| Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. The RAID level isn't recorded | One 256 GB NVMe | Not recorded here | Not recorded here |
+| System | Proxmox VE 9.3.1 | Proxmox VE 9.3 | Debian 13 | Windows, SOLIDWORKS |
+| Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
+| Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@192.168.0.11`, `https://192.168.0.11:8006` | `ssh krist@raspi` | At the machine |
+
+The modem is the gateway, `192.168.0.1`. SSH takes keys only. Away from home, everything is reached over Tailscale. No ports are opened.
+
+## What runs in Proxmox
+
+| ID | Name | What | Address | Size |
+| --- | --- | --- | --- | --- |
+| VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300, Pi-hole in Docker for now | `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
+| Container 110 | `pihole` | Debian 13 with Pi-hole. Being tested | Temporary. Meant to take over `192.168.0.110` | See VaultServer when merged |
+
+VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
+identity and vault. Its network card has a new hardware address, and its home address is set inside it.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    PC["Main PC: SOLIDWORKS, File Explorer"] -->|"port 7300 over Tailscale"| VAULT
+    subgraph CLUSTER["Proxmox"]
+        subgraph PVE["pve"]
+            VAULT["VM 100 vault: PDMLite"]
+            HOLE["Container 110 pihole: being tested"]
+        end
+        PVE2["pve2: being installed"]
+    end
+    HOUSE["Devices at home"] -.->|"names, once the modem points there"| HOLE
+    PI["raspi: Gatus, dashboard"] -->|"is it up?"| VAULT
+    PI -->|"email"| K["k"]
+```
+
+**If one stops**
+
+- **`pve`:** the vault and Pi-hole stop. Files that are checked out stay editable on the PC.
+- **`pve2`:** nothing that runs today stops. Once there is a cluster of two, `pve` can't start or change guests while `pve2` is off,
+  unless there is a third vote.
+- **`raspi`:** everything keeps working, and nobody is told when something breaks.
+
+## Not decided or not done
+
+1. A backup of VM 100 on another machine, with a restore that has been tried.
+2. A third vote for the cluster. Proposed: a QDevice on the Pi.
+3. Pointing the modem at Pi-hole again.
+4. Deleting the packs with secrets: `/root/move` on `pve`.
+
+## Where the details are
+
+| Repository | What |
+| --- | --- |
+| [PDMLite](https://github.com/kkstr/PDMLite) | The vault software |
+| [VaultServer](https://github.com/kkstr/VaultServer) | What is installed in `vault`, and the scripts that do it |
+| [VaultAssist](https://github.com/kkstr/VaultAssist) | The Pi: monitoring and alerts |
