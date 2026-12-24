@@ -7,20 +7,20 @@ How the systems work together, and what it takes to rebuild them. Context only: 
 
 **Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
 
-Last brought up to date 2026-12-24, 20:15.
+Last brought up to date 2026-12-24, 21:00.
 
 ## State
 
 | Part | State |
 | --- | --- |
 | `pve`, the first node | Running |
-| `vault`, VM 100: PDMLite and, for now, Pi-hole | Running on `pve` since 2026-12-24 |
+| `vault`, VM 100: PDMLite. The old Pi-hole is still on it, until k runs its removal | Running on `pve` since 2026-12-24 |
 | `pve2`, the second node | Running since 2026-12-24, with container 110. Not on Tailscale, and still allows SSH passwords |
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. **No third vote yet** |
-| `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11, being tested on a temporary address, `192.168.0.13`. The one on `vault` still runs too |
-| Modem | On its own DNS since 2026-12-24 evening, so the house doesn't use Pi-hole until it is pointed at it again |
+| `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
+| Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, both guests and the Pi |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
-| Watching `pve` from the Pi | Written, not installed |
+| Watching both nodes from the Pi | Written, not installed |
 
 ## Machines
 
@@ -37,10 +37,12 @@ The modem is the gateway, `192.168.0.1`. SSH takes keys only. Away from home, ev
 
 ## What runs in Proxmox
 
+One program per guest (k, 2026-12-24). A simple one is described in [guests/](guests/) and has no repository.
+
 | ID | Name | What | Address | Size |
 | --- | --- | --- | --- | --- |
-| VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300, Pi-hole in Docker for now | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
-| Container 110 | `pihole` | Debian 13 with Pi-hole. Being tested | On `pve2`. `192.168.0.13` for now, meant to take over `192.168.0.110` | 2 threads, 1 GB, 8 GB disk |
+| VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300 | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
+| Container 110 | `pihole` | Debian 13 with Pi-hole | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
 identity and vault. Its network card has a new hardware address, and its home address is set inside it.
@@ -55,10 +57,10 @@ flowchart LR
             VAULT["VM 100 vault: PDMLite"]
         end
         subgraph PVE2["pve2"]
-            HOLE["Container 110 pihole: being tested"]
+            HOLE["Container 110 pihole"]
         end
     end
-    HOUSE["Devices at home"] -.->|"names, once the modem points there"| HOLE
+    HOUSE["Devices at home"] -->|"names"| HOLE
     PI["raspi: Gatus, dashboard"] -->|"is it up?"| VAULT
     PI -->|"email"| K["k"]
 ```
@@ -66,7 +68,7 @@ flowchart LR
 **If one stops**
 
 - **`pve`:** the vault stops. Files that are checked out stay editable on the PC.
-- **`pve2`:** the new Pi-hole stops. Nothing uses it yet. The vault keeps running, but `pve` can't start or change guests while `pve2` is off. After a power cut, `vault` starts
+- **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running, but `pve` can't start or change guests while `pve2` is off. After a power cut, `vault` starts
   only when both nodes are back. By hand, on `pve`: `pvecm expected 1`, then `qm start 100`.
 - **`raspi`:** everything keeps working, and nobody is told when something breaks.
 
@@ -74,7 +76,7 @@ flowchart LR
 
 1. A backup of VM 100 on another machine, with a restore that has been tried.
 2. A third vote for the cluster: a QDevice on the Pi (k, 2026-12-24). Being prepared.
-3. Pointing the modem at Pi-hole again.
+3. Removing the old Pi-hole from `vault`.
 4. Deleting the packs with secrets: `/root/move` on `pve`.
 
 ## Where the details are

@@ -12,6 +12,7 @@ of the container or of `pve2` stops names in the house. The old one on `vault` i
 | Address | `192.168.0.13`, set in the container. Network card `BC:24:11:E1:AD:25`, the same after a rebuild |
 | Admin page | `http://192.168.0.13:8080/admin/`, or encrypted at `https://192.168.0.13/admin/`, where the browser warns about Pi-hole's own certificate |
 | Password | The same one as the old Pi-hole's, in Dashlane |
+| Reserved | On the modem since 2026-12-24, for that network card. The modem hands out all of `192.168.0.2` to `.254`, so without it another device could get the same address |
 | Version | Core v6.7, web v6.6.2, FTL v6.9.1, from Pi-hole's own installer. No Docker |
 | Asks | Quad9, `9.9.9.9` and `149.112.112.112`. For its own lookups too, never itself |
 | Answers | Only addresses on the home network |
@@ -22,10 +23,7 @@ of the container or of `pve2` stops names in the house. The old one on `vault` i
 
 ## Still to do, in this order
 
-1. **Reserve the address on the modem** (k), at `http://192.168.0.1`: `192.168.0.13` for network card `BC:24:11:E1:AD:25`. The container doesn't
-   ask the modem for its address, and the modem hands out all of `192.168.0.2` to `.254`. **Without the reservation it can give the same address to
-   another device, and then names in the house fail.**
-2. **Point the Pi at it, before the old one goes.** With VaultAssist's new files copied to the Pi, k runs there:
+1. **Point the Pi at it, before the old one goes.** With VaultAssist's new files copied to the Pi, k runs there:
 
    ```bash
    sudo bash ~/VaultAssist/setup/gatus.sh --apply && sudo bash ~/VaultAssist/setup/dashboard.sh --apply
@@ -33,8 +31,8 @@ of the container or of `pve2` stops names in the house. The old one on `vault` i
 
    `http://raspi` should then show Pi-hole green, with its numbers. If it says that Pi-hole refuses the password, make a new app password (**Settings >
    Web interface / API > Expert > Configure app password**) and run `sudo bash ~/VaultAssist/setup/dashboard.sh --apply --new-keys`.
-3. **Set every device back to automatic DNS that has `192.168.0.110` set by hand,** such as the main PC. It can't look up names once the old one is gone.
-4. [Remove the old one](#removing-the-old-one).
+2. **Set every device back to automatic DNS that has `192.168.0.110` set by hand,** such as the main PC. It can't look up names once the old one is gone.
+3. [Remove the old one](#removing-the-old-one).
 
 The dashboard signs in over `https` and trusts only this container's certificate, so its password isn't readable on the home network. A
 browser on port 8080 does send the password unencrypted.

@@ -12,7 +12,7 @@ only has the current version of the files that were opened there.
 Done by k. How the RAID was set up isn't recorded.
 
 1. Install Proxmox VE from its ISO: name `pve`, address `192.168.0.10/24`, gateway `192.168.0.1`, DNS `9.9.9.9` (not Pi-hole, which runs
-   on this machine). Default storage: `local` and `local-lvm`.
+   in this cluster). Default storage: `local` and `local-lvm`.
 2. In **Updates > Repositories**, disable the enterprise entries and add **No-Subscription**.
 3. Add the main PC's public key to `/root/.ssh/authorized_keys`, and check that it logs in.
 4. Tailscale (done 2026-12-24), then turn key expiry off for `pve` in its admin page:
@@ -56,10 +56,24 @@ Set it to start at boot. **Never run two copies of `vault`:** they share address
 **If joining says "hostname verification failed",** the first node's certificate has an old address. On `pve`:
 `pvecm updatecerts --force && systemctl restart pveproxy pvedaemon`. **If it says 401,** the password isn't `pve`'s.
 
-## 5. Pi-hole, container 110 (being built)
+## 5. Pi-hole, container 110 (done 2026-12-24)
 
-Its script will be in VaultServer. Then point the modem at it: see
-[VaultServer's Pi-hole notes](https://github.com/kkstr/VaultServer/blob/main/services/pihole/README.md).
+Follow [its notes](guests/pihole/README.md#build-it-again), then
+[point the modem at it](guests/pihole/README.md#the-whole-house-through-the-modem).
+
+## 5b. The modem's reserved addresses (done 2026-12-24)
+
+At `http://192.168.0.1`, **Settings > LAN > Reserved IPv4 Address**. After a modem reset, all of them are gone.
+
+| Address | Network card | Machine |
+| --- | --- | --- |
+| `192.168.0.10` | `14:18:77:65:88:da` | `pve` |
+| `192.168.0.11` | `6c:3c:8c:37:a6:f1` | `pve2`. The modem still names it `vault` |
+| `192.168.0.13` | `bc:24:11:e1:ad:25` | `pihole` |
+| `192.168.0.110` | `bc:24:11:33:29:ab` | `vault` |
+| `192.168.0.221` and `.222` | the Pi's own two | `raspi`, by cable and Wi-Fi |
+
+The first four set their address themselves. The reservation keeps the modem from giving it to something else.
 
 ## 6. The Pi
 
