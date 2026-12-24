@@ -16,7 +16,7 @@ Last brought up to date 2026-12-24, 21:30.
 | `pve`, the first node | Running |
 | `vault`, VM 100: PDMLite. The old Pi-hole was removed on 2026-12-24 | Running on `pve` since 2026-12-24 |
 | `pve2`, the second node | Running since 2026-12-24, with container 110. Not on Tailscale, and still allows SSH passwords |
-| The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. **No third vote yet** |
+| The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. The Pi gives the third vote since that night: [how, and what to do in an emergency](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md) |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, both guests and the Pi |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
@@ -68,15 +68,15 @@ flowchart LR
 **If one stops**
 
 - **`pve`:** the vault stops. Files that are checked out stay editable on the PC.
-- **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running, but `pve` can't start or change guests while `pve2` is off. After a power cut, `vault` starts
-  only when both nodes are back. By hand, on `pve`: `pvecm expected 1`, then `qm start 100`.
-- **`raspi`:** everything keeps working, and nobody is told when something breaks.
+- **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running.
+- **After a power cut,** `vault` starts when `pve` and either `pve2` or the Pi are back. If neither can be turned on, on `pve`:
+  `bash /root/qdevice/qdevice-nodes.sh --alone`. `pvecm expected 1` no longer helps.
+- **`raspi`:** everything keeps working, with 2 of 3 votes, and nobody is told when something breaks.
 
 ## Not decided or not done
 
 1. A backup of VM 100 on another machine, with a restore that has been tried.
-2. A third vote for the cluster: a QDevice on the Pi (k, 2026-12-24). Being prepared.
-3. Deleting the packs with secrets: `/root/move` on `pve`.
+2. Deleting the packs with secrets: `/root/move` on `pve`.
 
 ## Where the details are
 
