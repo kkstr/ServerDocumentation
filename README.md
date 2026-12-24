@@ -7,7 +7,7 @@ How the systems work together, and what it takes to rebuild them. Context only: 
 
 **Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
 
-Last brought up to date 2026-12-24, 19:55.
+Last brought up to date 2026-12-24, 20:10.
 
 ## State
 
@@ -15,8 +15,8 @@ Last brought up to date 2026-12-24, 19:55.
 | --- | --- |
 | `pve`, the first node | Running |
 | `vault`, VM 100: PDMLite and, for now, Pi-hole | Running on `pve` since 2026-12-24 |
-| `pve2`, the second node | Being installed. Not confirmed yet |
-| The cluster | **Not made yet.** `pve` stands alone until `pve2` joins |
+| `pve2`, the second node | Running since 2026-12-24, no guests on it. Not on Tailscale, and still allows SSH passwords |
+| The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. **No third vote yet** |
 | `pihole`, container 110 | Being built and tested on a temporary address. The Pi-hole in use is still the one on `vault` |
 | Modem | On its own DNS since 2026-12-24 evening, so the house doesn't use Pi-hole until it is pointed at it again |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
@@ -27,9 +27,9 @@ Last brought up to date 2026-12-24, 19:55.
 | | `pve` | `pve2` | `raspi` | Main PC |
 | --- | --- | --- | --- | --- |
 | Role | Runs the virtual machines and containers | Second node | Watches everything, sends email alerts, backup way in | CAD, and building the software |
-| Hardware | Dell PowerEdge T630, two Xeon E5-2640 v3 (32 threads), 54 GB memory seen | Dell OptiPlex 5000 SFF, i5-12500T (12 threads), 16 GB memory | Raspberry Pi 4, 4 GB | Ryzen 7 7800X3D, RTX 5080 |
-| Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. The RAID level isn't recorded | One 256 GB NVMe | Not recorded here | Not recorded here |
-| System | Proxmox VE 9.3.1 | Proxmox VE 9.3 | Debian 13 | Windows, SOLIDWORKS |
+| Hardware | Dell PowerEdge T630, two Xeon E5-2640 v3 (32 threads), 54 GB memory seen | Dell OptiPlex 5000 SFF, i5-12500T (12 threads), 16 GB memory. It was `vault` until 2026-12-24 | Raspberry Pi 4, 4 GB | Ryzen 7 7800X3D, RTX 5080 |
+| Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. The RAID level isn't recorded | One 256 GB NVMe, 44% of its rated life used | Not recorded here | Not recorded here |
+| System | Proxmox VE 9.3.1 | Proxmox VE 9.3.1 | Debian 13 | Windows, SOLIDWORKS |
 | Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
 | Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@192.168.0.11`, `https://192.168.0.11:8006` | `ssh krist@raspi` | At the machine |
 
@@ -55,7 +55,7 @@ flowchart LR
             VAULT["VM 100 vault: PDMLite"]
             HOLE["Container 110 pihole: being tested"]
         end
-        PVE2["pve2: being installed"]
+        PVE2["pve2: no guests yet"]
     end
     HOUSE["Devices at home"] -.->|"names, once the modem points there"| HOLE
     PI["raspi: Gatus, dashboard"] -->|"is it up?"| VAULT
@@ -65,8 +65,8 @@ flowchart LR
 **If one stops**
 
 - **`pve`:** the vault and Pi-hole stop. Files that are checked out stay editable on the PC.
-- **`pve2`:** nothing that runs today stops. Once there is a cluster of two, `pve` can't start or change guests while `pve2` is off,
-  unless there is a third vote.
+- **`pve2`:** nothing that runs today stops, but `pve` can't start or change guests while `pve2` is off. After a power cut, `vault` starts
+  only when both nodes are back. By hand, on `pve`: `pvecm expected 1`, then `qm start 100`.
 - **`raspi`:** everything keeps working, and nobody is told when something breaks.
 
 ## Not decided or not done

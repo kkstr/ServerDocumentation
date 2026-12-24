@@ -41,17 +41,20 @@ Set it to start at boot. **Never run two copies of `vault`:** they share address
 ## 3. `pve2`, the second node
 
 - **With a screen:** as `pve`, with the name `pve2` and `192.168.0.11/24`.
-- **Without one:** [scripts/headless-node](scripts/README.md#headless-node). Rehearsed in a VM on 2026-12-24. The result on the real machine
-  isn't recorded yet.
+- **Without one:** [scripts/headless-node](scripts/README.md#headless-node). Done on 2026-12-24, after a rehearsal in a VM. Then:
+  the same update source as `pve`, all updates, a restart, and `passwd` over SSH, because nobody knows the installer's password.
 
-## 4. The cluster (not done yet)
+## 4. The cluster (done 2026-12-24)
 
 `pve2` must have no guests, and run the same version.
 
-1. On `pve`: `pvecm create home`
+1. On `pve`: `pvecm create home --link0 192.168.0.10`
 2. On `pve2`: `pvecm add 192.168.0.10`, with `pve`'s root password.
 3. `pvecm status` on either should list both.
 4. The third vote, if k chooses one.
+
+**If joining says "hostname verification failed",** the first node's certificate has an old address. On `pve`:
+`pvecm updatecerts --force && systemctl restart pveproxy pvedaemon`. **If it says 401,** the password isn't `pve`'s.
 
 ## 5. Pi-hole, container 110 (being built)
 
