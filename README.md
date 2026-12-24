@@ -31,7 +31,7 @@ Last brought up to date 2026-12-24, 21:30.
 | Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. RAID 10 (k). Eight are 300 GB and one is 600 GB, which may be a spare | One 256 GB NVMe, 44% of its rated life used | Not recorded here | Not recorded here |
 | System | Proxmox VE 9.3.1 | Proxmox VE 9.3.1 | Debian 13 | Windows, SOLIDWORKS |
 | Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
-| Management chip | iDRAC, at `192.168.0.177` from the modem on 2026-12-24. It also records when the case is opened. `pve` has reported that to the Pi since 2026-12-24, and the Pi still has to be brought up to date for an email of its own: see VaultServer's `monitor/README.md` | None | None | Not recorded here |
+| Management chip | iDRAC, at `192.168.0.177` from the modem on 2026-12-24. It also records when the case is opened. `pve` reports that to the Pi, which sends an email of its own since 2026-12-25: see VaultServer's `monitor/README.md` | None | None | Not recorded here |
 | Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@192.168.0.11`, `https://192.168.0.11:8006` | `ssh krist@raspi` | At the machine |
 
 The modem is the gateway, `192.168.0.1`. SSH takes keys only, except on `pve2`, which still accepts root's password. Away from home, everything is reached over Tailscale. No ports are opened.
