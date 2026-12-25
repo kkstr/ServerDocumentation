@@ -48,7 +48,8 @@ Done by k. The drives are in RAID 10 on the PERC H730, one virtual drive of 1.1 
 
    ```bash
    curl -fsSL https://tailscale.com/install.sh | sh
-   tailscale up --accept-dns=false
+   tailscale up --accept-dns=false   # prints a sign-in link. Don't save or share it
+   tailscale set --ssh --auto-update
    ```
 
 5. Turn SSH passwords off:
@@ -79,6 +80,8 @@ Set it to start at boot. **Never run two copies of `vault`:** they share address
 - **With a screen:** as `pve`, with the name `pve2` and `192.168.0.11/24`.
 - **Without one:** [scripts/headless-node](scripts/README.md#headless-node). Done on 2026-12-24, after a rehearsal in a VM. Then:
   the same update source as `pve`, all updates, a restart, and `passwd` over SSH, because nobody knows the installer's password.
+- **Either way**, then steps 3 to 5 of `pve`: the key, Tailscale and SSH passwords off. Done for `pve2` on 2026-12-25. If the old `pve2` is
+  still in Tailscale's list of machines, remove it there first, so that the name is free.
 
 ## 4. The cluster (done 2026-12-24)
 
