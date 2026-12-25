@@ -6,6 +6,7 @@
 #   bash create.sh --apply                  make it, or bring its settings up to date
 #   bash create.sh --apply --settings DIR   the same, and take over gravity.db and pihole.toml from DIR:
 #                                           the lists, allowed names and the password of another Pi-hole
+#   bash create.sh --apply --here           make it on the other node, only because pve2 is lost for good: see REBUILD.md
 #
 # Nothing here prints a password or its hash. Exit status: 0 all is as it should be, 3 something is missing (check only),
 # 1 refused or failed.
@@ -15,6 +16,7 @@ export LC_ALL=C
 id=110
 name=pihole
 node=pve2 # Where a new one is made. pve has vault, so that one of the two can be off without losing both.
+node_address=192.168.0.11
 address=192.168.0.13
 gateway=192.168.0.1
 card=BC:24:11:E1:AD:25 # Always the same made-up network card, so that the modem's reservation still fits after a rebuild.
@@ -32,16 +34,18 @@ normal_name=example.com
 blocked_name=ad.doubleclick.net
 
 fail() { echo "refused: $*" >&2; exit 1; }
-usage() { echo "usage: create.sh [--apply [--settings DIR]]" >&2; exit 2; }
-apply=no settings=''
+usage() { echo "usage: create.sh [--apply [--settings DIR] [--here]]" >&2; exit 2; }
+apply=no settings='' here=no
 while [ $# -gt 0 ]; do
     case $1 in
         --apply) apply=yes; shift ;;
+        --here) here=yes; shift ;;
         --settings) [ $# -ge 2 ] || usage; settings=$2; shift 2 ;;
         *) usage ;;
     esac
 done
 [ -z "$settings" ] || [ "$apply" = yes ] || usage
+[ "$here" = no ] || [ "$apply" = yes ] || usage
 
 problems=0
 result() { if [ "$1" = yes ]; then echo "ok:      $2"; else echo "MISSING: $2"; problems=$((problems + 1)); fi; }
@@ -102,6 +106,14 @@ works() {
 command -v pct >/dev/null || fail "this runs on a Proxmox node"
 [ "$(id -u)" -eq 0 ] || fail "this needs root"
 elsewhere=$(find /etc/pve/nodes -name "$id.conf" ! -path "/etc/pve/nodes/$(hostname)/*" | cut -d/ -f5)
+# Two of them with one address would break names in the whole house, so the lost node has to be silent.
+if [ "$here" = yes ] && [ "$(hostname)" != "$node" ] && ! exists; then
+    ! in_use "$node_address" || fail "$node answers on $node_address, so it is not lost"
+    ! in_use "$address" || fail "something at home already uses $address"
+    # Proxmox doesn't make a second one with the same number, and this script leaves alone what belonged to the lost node.
+    [ -z "$elsewhere" ] || fail "the lost node's settings are still here. Once $elsewhere is unplugged for good, put them aside, then run this again:
+  mv /etc/pve/nodes/$elsewhere/lxc/$id.conf /root/$elsewhere-$id.conf"
+fi
 [ -z "$elsewhere" ] || fail "number $id is on $elsewhere. Run this there"
 if exists; then ours || fail "number $id is something else"; fi
 
@@ -118,7 +130,7 @@ if [ -n "$settings" ]; then
 fi
 
 if ! exists; then
-    [ "$(hostname)" = "$node" ] || fail "a new one is made on $node. Run this there"
+    [ "$(hostname)" = "$node" ] || [ "$here" = yes ] || fail "a new one is made on $node. Run this there. If $node is lost for good, see REBUILD.md"
     ! in_use "$address" || fail "something at home already uses $address"
     if [ ! -e "/var/lib/vz/template/cache/$template" ]; then
         pveam update >/dev/null
