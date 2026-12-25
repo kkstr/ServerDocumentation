@@ -15,7 +15,7 @@ Last brought up to date 2026-12-25.
 | --- | --- |
 | `pve`, the first node | Running |
 | `vault`, VM 100: PDMLite. The old Pi-hole was removed on 2026-12-24 | Running on `pve` since 2026-12-24 |
-| `pve2`, the second node | Running since 2026-12-24, with container 110. Not on Tailscale, and still allows SSH passwords |
+| `pve2`, the second node | Running since 2026-12-24, with container 110. On Tailscale and without SSH passwords since the evening of 2026-12-25. Tailscale's key expiry was still on for both nodes then: k turns it off |
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. The Pi gives the third vote since that night: [how, and what to do in an emergency](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md) |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | `nas`, container 112 | On `pve` since 2026-12-25. Photos and files for the home. See [StorageServer](https://github.com/kkstr/StorageServer) |
@@ -33,9 +33,27 @@ Last brought up to date 2026-12-25.
 | System | Proxmox VE 9.3.1 | Proxmox VE 9.3.1 | Debian 13 | Windows, SOLIDWORKS |
 | Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
 | Management chip | iDRAC, at `192.168.0.177` from the modem on 2026-12-24. It also records when the case is opened. `pve` reports that to the Pi, which sends an email of its own since 2026-12-25: see VaultServer's `monitor/README.md` | None | None | Not recorded here |
-| Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@192.168.0.11`, `https://192.168.0.11:8006` | `ssh krist@raspi` | At the machine |
+| Log in | `ssh root@pve`, `https://pve:8006` | `ssh root@pve2`, `https://pve2:8006` | `ssh krist@raspi` | At the machine |
 
-The modem is the gateway, `192.168.0.1`. SSH takes keys only, except on `pve2`, which still accepts root's password. Away from home, everything is reached over Tailscale. No ports are opened.
+The modem is the gateway, `192.168.0.1`. SSH takes keys only. Away from home, everything is reached over Tailscale. No ports are opened.
+
+## Logging in
+
+From the main PC. The names go over Tailscale, also away from home. The addresses work at home without it, with the main PC's SSH key.
+
+| Machine | By name | At home |
+| --- | --- | --- |
+| `pve` | `ssh root@pve` | `ssh root@192.168.0.10` |
+| `pve2` | `ssh root@pve2` | `ssh root@192.168.0.11` |
+| `vault`, VM 100 | `ssh krist@vault` | `ssh krist@192.168.0.110` |
+| `raspi` | `ssh krist@raspi` | `ssh krist@192.168.0.221` |
+| `pihole`, container 110 | `ssh -t root@pve2 pct enter 110` | `ssh -t root@192.168.0.11 pct enter 110` |
+| `nas`, container 112 | `ssh -t root@pve pct enter 112` | `ssh -t root@192.168.0.10 pct enter 112` |
+
+- **The Proxmox machines have only `root`,** because `pct`, `qm` and the cluster need it. `vault` and `raspi` have `krist`, with `sudo`.
+- **"tailnet policy does not permit you to SSH as user ..."** means that the machine has no such user, or that Tailscale's access rules refuse it.
+- **Tailscale SSH is on for all four**, so by name the login goes through Tailscale and not through the key. It may ask for a check in the browser first.
+- **Without SSH:** the Proxmox page, then the guest, then **Console**. It takes `root`'s password, which SSH doesn't.
 
 ## What runs in Proxmox
 
