@@ -134,10 +134,10 @@ All but the Pi set their address themselves. The reservation keeps the modem fro
 
 Follow [its notes](guests/steamos/README.md#make-it-again). Nothing depends on it, so it can wait. It restarts `pve` once.
 
-## 5d. n8n, container 113 (made 2026-12-26, not connected yet)
+## 5d. n8n, container 113 (made 2026-12-26)
 
 Follow [its notes](https://github.com/kkstr/Automation#build-it-again-or-change-it), then [connect it](https://github.com/kkstr/Automation#connect-it-once).
-Its data has no copy to bring back. It needs no reserved address, and nothing depends on it, so it can wait.
+Then make its key for the vault, and the one for Claude, as written there. Its data has no copy to bring back. It needs no reserved address, and nothing depends on it, so it can wait.
 
 ## 6. The Pi
 

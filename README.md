@@ -19,7 +19,7 @@ Last brought up to date 2026-12-26.
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. The Pi gives the third vote since that night: [how, and what to do in an emergency](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md) |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | `nas`, container 112 | On `pve` since 2026-12-25. Photos and files for the home. See [StorageServer](https://github.com/kkstr/StorageServer) |
-| `n8n`, container 113 | On `pve` since 2026-12-26. It runs, but can't be used yet: k still has to connect it to Tailscale and make the owner's account. `pve`'s health report covers whether it runs and how full its disk is. The Pi doesn't check n8n itself. See [Automation](https://github.com/kkstr/Automation) |
+| `n8n`, container 113 | On `pve` since 2026-12-26. k connected it to Tailscale and made the owner's account the same day. It has a link to the vault's port, for reading. Its key and Claude are still to be set up. `pve`'s health report covers whether it runs and how full its disk is. The Pi doesn't check n8n itself. See [Automation](https://github.com/kkstr/Automation) |
 | Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, `vault`, `pihole`, `nas` and the Pi |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve`, and so is the only copy of n8n's data |
 | Watching both nodes from the Pi | Since 2026-12-24 at 20:55. Each node also reports its own health every 5 minutes |
@@ -66,7 +66,7 @@ One program per guest (k, 2026-12-24). A simple one is described in [guests/](gu
 | VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300 | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
 | Container 110 | `pihole` | Debian 13 with Pi-hole | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
 | Container 112 | `nas` | Debian 13 with Samba: photos and files | On `pve`. `192.168.0.15` | 2 threads, 1 GB, 8 GB disk, 500 GB thin volume for the files, and the 4 TB disk |
-| Container 113 | `n8n` | Debian 13, unprivileged, with n8n 3.7.6 and its code runner in Docker: see [Automation](https://github.com/kkstr/Automation) | On `pve`. Home address from the modem, not reserved, and nothing answers there. The only way in will be HTTPS over Tailscale, not connected yet | 4 threads, 4 GB, 32 GB thin disk |
+| Container 113 | `n8n` | Debian 13, unprivileged, with n8n 3.7.6 and its code runner in Docker: see [Automation](https://github.com/kkstr/Automation) | On `pve`. Home address from the modem, not reserved, and nothing answers there. The only way in is over Tailscale: `https://n8n`, with the rest of k's Tailscale name | 4 threads, 4 GB, 32 GB thin disk |
 | VM 101 | `steamos` | For games from the main PC on the TV, with the RX 550. Not installed yet: see [guests/steamos](guests/steamos/README.md) | On `pve`. No fixed address yet | 6 threads, 8 GB, 64 GB thin disk. Off |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
@@ -87,7 +87,8 @@ flowchart LR
             HOLE["Container 110 pihole"]
         end
     end
-    PC -.->|"HTTPS over Tailscale, not connected yet"| N8N
+    PC -->|"HTTPS over Tailscale"| N8N
+    N8N -->|"port 7300 over Tailscale, to read"| VAULT
     HOUSE["Devices at home"] -->|"names"| HOLE
     HOUSE -->|"photos and files"| NAS
     PI["raspi: Gatus, dashboard"] -->|"is it up?"| VAULT
