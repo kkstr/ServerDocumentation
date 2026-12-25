@@ -46,6 +46,7 @@ One program per guest (k, 2026-12-24). A simple one is described in [guests/](gu
 | VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300 | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
 | Container 110 | `pihole` | Debian 13 with Pi-hole | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
 | Container 112 | `nas` | Debian 13 with Samba: photos and files | On `pve`. `192.168.0.15` | 2 threads, 1 GB, 8 GB disk, 500 GB thin volume for the files, and the 4 TB disk |
+| VM 101 | `steamos` | For games from the main PC on the TV, with the RX 550. Not installed yet: see [guests/steamos](guests/steamos/README.md) | On `pve`. No fixed address yet | 6 threads, 8 GB, 64 GB thin disk. Off |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
 identity and vault. Its network card has a new hardware address, and its home address is set inside it.
