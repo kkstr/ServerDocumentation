@@ -110,7 +110,7 @@ All but the Pi set their address themselves. The reservation keeps the modem fro
 
 ## 7. The main PC
 
-Install the add-in from the same PDMLite commit as the server, `3129f02` today. The server's address is `http://100.109.203.88:7300`.
+Install the add-in from PDMLite commit `14ff98c`, with the server at `3129f02` (2026-12-25). Nothing in the server changed between the two. Otherwise use the same commit for both. The server's address is `http://100.109.203.88:7300`.
 
 ## Check
 
