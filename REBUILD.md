@@ -98,7 +98,7 @@ At `http://192.168.0.1`, **Settings > LAN > Reserved IPv4 Address**. After a mod
 | `192.168.0.10` | `14:18:77:65:88:da` | `pve` |
 | `192.168.0.11` | `6c:3c:8c:37:a6:f1` | `pve2`. The modem still names it `vault` |
 | `192.168.0.13` | `bc:24:11:e1:ad:25` | `pihole` |
-| `192.168.0.15` | `bc:24:11:5a:0e:15` | `nas`. **Not done yet** |
+| `192.168.0.15` | `bc:24:11:5a:0e:15` | `nas`, since 2026-12-25 |
 | `192.168.0.110` | `bc:24:11:33:29:ab` | `vault` |
 | `192.168.0.221` and `.222` | the Pi's own two | `raspi`, by cable and Wi-Fi |
 

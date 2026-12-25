@@ -19,7 +19,7 @@ Last brought up to date 2026-12-25, 09:45.
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. The Pi gives the third vote since that night: [how, and what to do in an emergency](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md) |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | `nas`, container 112 | On `pve` since 2026-12-25. Photos and files for the home. See [StorageServer](https://github.com/kkstr/StorageServer) |
-| Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, `vault`, `pihole` and the Pi, not yet of `nas` |
+| Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, `vault`, `pihole`, `nas` and the Pi |
 | Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
 | Watching both nodes from the Pi | Since 2026-12-24 at 20:55. Each node also reports its own health every 5 minutes |
 
