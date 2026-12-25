@@ -1,4 +1,4 @@
-# Checks the scripts for mistakes without running them.
+# Checks the scripts for mistakes, and runs one with stand-ins for Proxmox.
 name: Scripts
 on:
   push:
@@ -13,3 +13,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: find . -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+      - run: bash guests/pihole/test/create.sh

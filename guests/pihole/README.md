@@ -19,7 +19,7 @@ of the container or of `pve2` stops names in the house. The old one on `vault` w
 | Lists | StevenBlack's and hagezi's "multi", renewed every Sunday morning |
 | History | Who looked up what, for 30 days |
 | Way in | On `pve2`: `pct enter 110`. It has no SSH |
-| Starts | With `pve2`. **After both nodes were off, only once both are on:** without a third vote, neither starts anything alone |
+| Starts | With `pve2`. After both nodes were off, once `pve2` and either `pve` or the Pi are on, because the Pi has a vote since 2026-12-24 |
 
 ## Still to do
 
@@ -100,6 +100,9 @@ bash create.sh --apply     # about 3 minutes
 pct exec 110 -- /usr/local/bin/pihole setpassword
 ```
 
+**If `pve2` is lost for good,** it can be made on `pve` with `--apply --here`. First do what
+[REBUILD.md](../../REBUILD.md#if-only-one-node-is-lost) says, so that there are never two.
+
 It has the two lists and the settings above. **Settings > Teleporter > Import** brings the rest back. The certificate is new, so print it,
 put it in VaultAssist as `dashboard/pihole.crt`, copy that to the Pi and run `dashboard.sh --apply` there, with `--new-keys` if the app password is new:
 
@@ -112,7 +115,7 @@ Pi-hole's GitHub and `ftl.pi-hole.net`, and the two block lists.
 
 ## What has been tried
 
-On 2026-12-24:
+[test/create.sh](test/create.sh) tries on GitHub, with stand-ins, where `create.sh` agrees to make a new one. On 2026-12-24:
 
 - `create.sh` from nothing, with and without old settings, and again on a finished one. It has not been run from nothing on `pve2`: the
   container was made on `pve` and moved.

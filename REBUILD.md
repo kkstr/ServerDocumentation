@@ -21,7 +21,19 @@ pvecm delnode pve2      # the lost one's name
 pvecm qdevice remove    # the Pi's vote. Set it up again with the new node
 ```
 
-- **`pve2` lost:** Pi-hole is gone. Do names, above, then `create.sh --apply` on `pve` (step 5), then steps 3 and 4 for a new node.
+**Make sure that it stays off** before anything of it is made again: pull its power cable and its network cable, and put a note on it. Not
+answering isn't enough, because a machine that hangs or has a loose cable can come back. Two copies of Pi-hole or `vault` with one address would break
+both. Never turn it on at home again as it was. A node that joins later starts from a new installation.
+
+- **`pve2` lost:** Pi-hole is gone. Do names, above, and the two commands. Then, on `pve`, with the folder `guests/pihole` copied there:
+
+  ```bash
+  mv /etc/pve/nodes/pve2/lxc/110.conf /root/pve2-110.conf   # its settings, put aside: Proxmox refuses a second 110
+  bash create.sh --apply --here
+  ```
+
+  It refuses while `pve2` or Pi-hole's address answers, and never deletes anything of `pve2` (only tried with stand-ins). Then the password, certificate
+  and lists, as in [its notes](guests/pihole/README.md#build-it-again), the modem again, and steps 3 and 4 for a new node.
 - **`pve` lost:** the vault is gone without a backup. **Don't erase its drives:** they may still be readable.
 
 ## 1. `pve`, the first node
