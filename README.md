@@ -7,7 +7,7 @@ How the systems work together, and what it takes to rebuild them. Context only: 
 
 **Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
 
-Last brought up to date 2026-12-25, 09:45.
+Last brought up to date 2026-12-25.
 
 ## State
 

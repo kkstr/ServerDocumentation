@@ -33,7 +33,7 @@ both. Never turn it on at home again as it was. A node that joins later starts f
   ```
 
   It refuses while `pve2` or Pi-hole's address answers, and never deletes anything of `pve2` (only tried with stand-ins). Then the password, certificate
-  and lists, as in [its notes](guests/pihole/README.md#build-it-again), the modem again, and steps 3 and 4 for a new node.
+  and lists, as in [its notes](guests/pihole/README.md#build-it-again), the modem again, and steps 3, 4 and 4a for a new node.
 - **`pve` lost:** the vault is gone without a backup. **Don't erase its drives:** they may still be readable.
 
 ## 1. `pve`, the first node
@@ -92,6 +92,17 @@ Set it to start at boot. **Never run two copies of `vault`:** they share address
 **If joining says "hostname verification failed",** the first node's certificate has an old address. On `pve`:
 `pvecm updatecerts --force && systemctl restart pveproxy pvedaemon`. **If it says 401,** the password isn't `pve`'s.
 
+## 4a. The nodes' health reports to the Pi (done 2026-12-24)
+
+Once the Pi runs (step 6), on **both** nodes: without them nobody hears of a dead drive or a stopped guest. Copy `setup` and `monitor` from VaultServer to
+`/root/VaultServer`, and follow [its notes](https://github.com/kkstr/VaultServer/blob/main/monitor/README.md#the-proxmox-servers-on-both-since-2026-12-24):
+
+```bash
+bash /root/VaultServer/setup/monitor.sh --apply
+```
+
+Do it last, because it counts the drives that are there. After adding the 4 TB disk or another drive, run it again.
+
 ## 5. Pi-hole, container 110 (done 2026-12-24)
 
 Follow [its notes](guests/pihole/README.md#build-it-again), then
@@ -115,6 +126,10 @@ At `http://192.168.0.1`, **Settings > LAN > Reserved IPv4 Address**. After a mod
 | `192.168.0.221` and `.222` | the Pi's own two | `raspi`, by cable and Wi-Fi |
 
 All but the Pi set their address themselves. The reservation keeps the modem from giving it to something else.
+
+## 5c. SteamOS on the TV, virtual machine 101 (not finished)
+
+Follow [its notes](guests/steamos/README.md#make-it-again). Nothing depends on it, so it can wait. It restarts `pve` once.
 
 ## 6. The Pi
 

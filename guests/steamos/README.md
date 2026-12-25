@@ -22,7 +22,10 @@ options vfio-pci ids=1002:699f,1002:aae0 disable_vga=1
 softdep amdgpu pre: vfio-pci
 softdep snd_hda_intel pre: vfio-pci
 END
-printf 'vfio\nvfio_iommu_type1\nvfio_pci\n' | tee /etc/modules-load.d/steamos-gpu.conf >> /etc/initramfs-tools/modules
+printf 'vfio\nvfio_iommu_type1\nvfio_pci\n' > /etc/modules-load.d/steamos-gpu.conf
+while read -r module; do   # each only once, also if this is run again
+  grep -qx "$module" /etc/initramfs-tools/modules || echo "$module" >> /etc/initramfs-tools/modules
+done < /etc/modules-load.d/steamos-gpu.conf
 update-initramfs -u
 systemctl reboot   # also stops vault and nas for some minutes
 ```
