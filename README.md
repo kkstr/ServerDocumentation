@@ -7,7 +7,7 @@ How the systems work together, and what it takes to rebuild them. Context only: 
 
 **Everything runs inside a Proxmox cluster** (k, 2026-12-24), apart from the Pi, which watches it from outside, and the main PC.
 
-Last brought up to date 2026-12-25.
+Last brought up to date 2026-12-26.
 
 ## State
 
@@ -19,8 +19,9 @@ Last brought up to date 2026-12-25.
 | The cluster, `home` | Both nodes joined on 2026-12-24 at 20:06. The Pi gives the third vote since that night: [how, and what to do in an emergency](https://github.com/kkstr/VaultAssist/blob/main/qdevice/README.md) |
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | `nas`, container 112 | On `pve` since 2026-12-25. Photos and files for the home. See [StorageServer](https://github.com/kkstr/StorageServer) |
+| `n8n`, container 113 | On `pve` since 2026-12-26. It runs, but can't be used yet: k still has to connect it to Tailscale and make the owner's account. `pve`'s health report covers whether it runs and how full its disk is. The Pi doesn't check n8n itself. See [Automation](https://github.com/kkstr/Automation) |
 | Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, `vault`, `pihole`, `nas` and the Pi |
-| Backups | **None.** The only full copy of the vault, with its history, is on `pve` |
+| Backups | **None.** The only full copy of the vault, with its history, is on `pve`, and so is the only copy of n8n's data |
 | Watching both nodes from the Pi | Since 2026-12-24 at 20:55. Each node also reports its own health every 5 minutes |
 
 ## Machines
@@ -49,6 +50,7 @@ From the main PC. The names go over Tailscale, also away from home. The addresse
 | `raspi` | `ssh krist@raspi` | `ssh krist@192.168.0.221` |
 | `pihole`, container 110 | `ssh -t root@pve2 pct enter 110` | `ssh -t root@192.168.0.11 pct enter 110` |
 | `nas`, container 112 | `ssh -t root@pve pct enter 112` | `ssh -t root@192.168.0.10 pct enter 112` |
+| `n8n`, container 113 | `ssh -t root@pve pct enter 113` | `ssh -t root@192.168.0.10 pct enter 113` |
 
 - **The Proxmox machines have only `root`,** because `pct`, `qm` and the cluster need it. `vault` and `raspi` have `krist`, with `sudo`.
 - **"tailnet policy does not permit you to SSH as user ..."** means that the machine has no such user, or that Tailscale's access rules refuse it.
@@ -64,6 +66,7 @@ One program per guest (k, 2026-12-24). A simple one is described in [guests/](gu
 | VM 100 | `vault` | Ubuntu Server 26.04: PDMLite on port 7300 | On `pve`. `192.168.0.110`, Tailscale `100.109.203.88` | 8 threads, 14 GB, 245 GB thin disk |
 | Container 110 | `pihole` | Debian 13 with Pi-hole | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
 | Container 112 | `nas` | Debian 13 with Samba: photos and files | On `pve`. `192.168.0.15` | 2 threads, 1 GB, 8 GB disk, 500 GB thin volume for the files, and the 4 TB disk |
+| Container 113 | `n8n` | Debian 13, unprivileged, with n8n 3.7.6 and its code runner in Docker: see [Automation](https://github.com/kkstr/Automation) | On `pve`. Home address from the modem, not reserved, and nothing answers there. The only way in will be HTTPS over Tailscale, not connected yet | 4 threads, 4 GB, 32 GB thin disk |
 | VM 101 | `steamos` | For games from the main PC on the TV, with the RX 550. Not installed yet: see [guests/steamos](guests/steamos/README.md) | On `pve`. No fixed address yet | 6 threads, 8 GB, 64 GB thin disk. Off |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
@@ -78,11 +81,13 @@ flowchart LR
         subgraph PVE["pve"]
             VAULT["VM 100 vault: PDMLite"]
             NAS["Container 112 nas: Samba"]
+            N8N["Container 113 n8n"]
         end
         subgraph PVE2["pve2"]
             HOLE["Container 110 pihole"]
         end
     end
+    PC -.->|"HTTPS over Tailscale, not connected yet"| N8N
     HOUSE["Devices at home"] -->|"names"| HOLE
     HOUSE -->|"photos and files"| NAS
     PI["raspi: Gatus, dashboard"] -->|"is it up?"| VAULT
@@ -91,7 +96,7 @@ flowchart LR
 
 **If one stops**
 
-- **`pve`:** the vault stops, and so do the photos and files on `nas`. Tried on 2026-12-25, when k had it off from about 12:33 to 14:20: the internet, names, Pi-hole
+- **`pve`:** the vault stops, and so do n8n and the photos and files on `nas`. Tried on 2026-12-25, when k had it off from about 12:33 to 14:20: the internet, names, Pi-hole
   and `pve2` carried on, and `vault` and `nas` came back by themselves. **But the Pi went off at the same moment,** so nothing watched, and `pve2` had no
   majority. It is plugged into the T630, because there is no other socket for it yet. k will change that later. Until then no email comes when `pve` goes off. Files that are checked out stay editable on the PC.
 - **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running.
@@ -112,3 +117,4 @@ flowchart LR
 | [VaultServer](https://github.com/kkstr/VaultServer) | What is installed in `vault`, and the scripts that do it |
 | [VaultAssist](https://github.com/kkstr/VaultAssist) | The Pi: monitoring and alerts |
 | [StorageServer](https://github.com/kkstr/StorageServer) | `nas`: the shared drive for photos and files |
+| [Automation](https://github.com/kkstr/Automation) | `n8n`: how container 113 is made |

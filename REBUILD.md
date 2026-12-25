@@ -4,8 +4,8 @@
 
 **You need:** a USB stick, the main PC with these repositories, and Dashlane. A screen is needed for `pve` only.
 
-**What can't be rebuilt:** the vault's files and their history. There is no backup yet, so if `pve`'s drives are lost, so are they. The main PC
-only has the current version of the files that were opened there.
+**What can't be rebuilt:** the vault's files and their history, and n8n's data (workflows, logins, history). There is no backup yet, so if `pve`'s
+drives are lost, so are they. The main PC only has the current version of the files that were opened there.
 
 **First, names.** The modem hands out Pi-hole, which runs in this cluster. If it is down, nothing at home can look up a name, so nothing can be
 downloaded. At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. Step 5 undoes that. The names `pve`, `vault` and `raspi` only work with
@@ -34,7 +34,7 @@ both. Never turn it on at home again as it was. A node that joins later starts f
 
   It refuses while `pve2` or Pi-hole's address answers, and never deletes anything of `pve2` (only tried with stand-ins). Then the password, certificate
   and lists, as in [its notes](guests/pihole/README.md#build-it-again), the modem again, and steps 3, 4 and 4a for a new node.
-- **`pve` lost:** the vault is gone without a backup. **Don't erase its drives:** they may still be readable.
+- **`pve` lost:** the vault and n8n's data are gone without a backup. **Don't erase its drives:** they may still be readable.
 
 ## 1. `pve`, the first node
 
@@ -133,6 +133,11 @@ All but the Pi set their address themselves. The reservation keeps the modem fro
 ## 5c. SteamOS on the TV, virtual machine 101 (not finished)
 
 Follow [its notes](guests/steamos/README.md#make-it-again). Nothing depends on it, so it can wait. It restarts `pve` once.
+
+## 5d. n8n, container 113 (made 2026-12-26, not connected yet)
+
+Follow [its notes](https://github.com/kkstr/Automation#build-it-again-or-change-it), then [connect it](https://github.com/kkstr/Automation#connect-it-once).
+Its data has no copy to bring back. It needs no reserved address, and nothing depends on it, so it can wait.
 
 ## 6. The Pi
 
