@@ -28,7 +28,7 @@ Last brought up to date 2026-12-25, 09:45.
 | | `pve` | `pve2` | `raspi` | Main PC |
 | --- | --- | --- | --- | --- |
 | Role | Runs the virtual machines and containers | Second node | Watches everything, sends email alerts, backup way in | CAD, and building the software |
-| Hardware | Dell PowerEdge T630, two Xeon E5-2640 v3 (32 threads), 64 GB memory since 2026-12-25 | Dell OptiPlex 5000 SFF, i5-12500T (12 threads), 16 GB memory. It was `vault` until 2026-12-24 | Raspberry Pi 4, 4 GB | Ryzen 7 7800X3D, RTX 5080 |
+| Hardware | Dell PowerEdge T630, two Xeon E5-2640 v3 (32 threads), 64 GB memory since 2026-12-25, AMD Radeon RX 550 with 4 GB. k wants that card for a virtual machine with SteamOS, on the TV | Dell OptiPlex 5000 SFF, i5-12500T (12 threads), 16 GB memory. It was `vault` until 2026-12-24 | Raspberry Pi 4, 4 GB | Ryzen 7 7800X3D, RTX 5080 |
 | Drives | Nine SAS drives on a PERC H730, seen as one of 1.1 TB. RAID 10 (k). Eight are 300 GB and one is 600 GB, which may be a spare. Since 2026-12-25 also a 4 TB SATA disk (2.5 inch, about 29,000 hours) beside the RAID, for moving large data | One 256 GB NVMe, 44% of its rated life used | Not recorded here | Not recorded here |
 | System | Proxmox VE 9.3.1 | Proxmox VE 9.3.1 | Debian 13 | Windows, SOLIDWORKS |
 | Home address | `192.168.0.10` | `192.168.0.11` | `192.168.0.221` | From the modem |
@@ -74,7 +74,7 @@ flowchart LR
 
 - **`pve`:** the vault stops, and so do the photos and files on `nas`. Tried on 2026-12-25, when k had it off from about 12:33 to 14:20: the internet, names, Pi-hole
   and `pve2` carried on, and `vault` and `nas` came back by themselves. **But the Pi went off at the same moment,** so nothing watched, and `pve2` had no
-  majority. Why is not known yet. It needs a power supply that doesn't depend on `pve`. Files that are checked out stay editable on the PC.
+  majority. It is plugged into the T630, because there is no other socket for it yet. k will change that later. Until then no email comes when `pve` goes off. Files that are checked out stay editable on the PC.
 - **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running.
 - **After a power cut,** `vault` starts when `pve` and either `pve2` or the Pi are back. If neither can be turned on, on `pve`:
   `bash /root/qdevice/qdevice-nodes.sh --alone`. `pvecm expected 1` no longer helps.
