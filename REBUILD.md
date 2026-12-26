@@ -5,7 +5,7 @@
 **You need:** a USB stick, the main PC with these repositories, and Dashlane. A screen is needed for `pve` only.
 
 **What can't be rebuilt:** the vault's files and their history, and n8n's data (workflows, logins, history). There is no backup yet, so if `pve`'s
-drives are lost, so are they. The main PC only has the current version of the files that were opened there.
+drives are lost, so are they. The same goes for the Minecraft world and `pve2`'s drive. The main PC only has the current version of the files that were opened there.
 
 **First, names.** The modem hands out Pi-hole, which runs in this cluster. If it is down, nothing at home can look up a name, so nothing can be
 downloaded. At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. Step 5 undoes that. The names `pve`, `vault` and `raspi` only work with
@@ -138,6 +138,11 @@ Follow [its notes](guests/steamos/README.md#make-it-again). Nothing depends on i
 
 Follow [its notes](https://github.com/kkstr/Automation#build-it-again-or-change-it), then [connect it](https://github.com/kkstr/Automation#connect-it-once).
 Then make its key for the vault, and the one for Claude, as written there. Its data has no copy to bring back. It needs no reserved address, and nothing depends on it, so it can wait.
+
+## 5e. Game servers, container 114 (made 2026-12-27)
+
+Follow [its notes](https://github.com/kkstr/GameServers#build-it-again-or-change-it), then [connect it](https://github.com/kkstr/GameServers#connect-it-once).
+The world needs a zip: without a backup, only the one it started from is left. Reserve `192.168.0.17` in the modem. Nothing depends on it, so it can wait.
 
 ## 6. The Pi
 
