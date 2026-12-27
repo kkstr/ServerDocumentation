@@ -20,9 +20,9 @@ Last brought up to date 2026-12-27.
 | `pihole`, container 110 | On `pve2` since 2026-12-24 at 20:11. The whole house uses it since 20:21. See [guests/pihole](guests/pihole/README.md) |
 | `nas`, container 112 | On `pve` since 2026-12-25. Photos and files for the home. See [StorageServer](https://github.com/kkstr/StorageServer) |
 | `n8n`, container 113 | On `pve` since 2026-12-26. k connected it to Tailscale and made the owner's account the same day. It reads the vault with a key of its own, and asks Claude Code on `vault`. Both worked the same day. `pve`'s health report covers whether it runs and how full its disk is. The Pi doesn't check n8n itself. See [Automation](https://github.com/kkstr/Automation) |
-| `games`, container 114 | On `pve2` since 2026-12-27. Minecraft, which only runs while somebody plays. Not on Tailscale yet: k connects it. `pve2`'s health report covers whether the container runs and how full its disk is. See [GameServers](https://github.com/kkstr/GameServers) |
+| `games`, container 114 | Made on `pve2` on 2026-12-27 and moved to `pve` the same day, for more room (k). Minecraft, which only runs while somebody plays. Not on Tailscale yet: k connects it. `pve`'s health report covers whether the container runs and how full its disk is. See [GameServers](https://github.com/kkstr/GameServers) |
 | Modem | Hands out Pi-hole, `192.168.0.13`, as the only DNS server. Reserves the addresses of both nodes, `vault`, `pihole`, `nas` and the Pi. Not yet `games`, `192.168.0.17` |
-| Backups | **None.** The only full copy of the vault, with its history, is on `pve`, and so is the only copy of n8n's data. The Minecraft world is only on `pve2`, apart from the zip it came from |
+| Backups | **None.** The only full copy of the vault, with its history, is on `pve`, and so are the only copies of n8n's data and the Minecraft world, apart from the zip that came from |
 | Watching both nodes from the Pi | Since 2026-12-24 at 20:55. Each node also reports its own health every 5 minutes |
 
 ## Machines
@@ -52,7 +52,7 @@ From the main PC. The names go over Tailscale, also away from home. The addresse
 | `pihole`, container 110 | `ssh -t root@pve2 pct enter 110` | `ssh -t root@192.168.0.11 pct enter 110` |
 | `nas`, container 112 | `ssh -t root@pve pct enter 112` | `ssh -t root@192.168.0.10 pct enter 112` |
 | `n8n`, container 113 | `ssh -t root@pve pct enter 113` | `ssh -t root@192.168.0.10 pct enter 113` |
-| `games`, container 114 | `ssh -t root@pve2 pct enter 114` | `ssh -t root@192.168.0.11 pct enter 114` |
+| `games`, container 114 | `ssh -t root@pve pct enter 114` | `ssh -t root@192.168.0.10 pct enter 114` |
 
 - **The Proxmox machines have only `root`,** because `pct`, `qm` and the cluster need it. `vault` and `raspi` have `krist`, with `sudo`.
 - **"tailnet policy does not permit you to SSH as user ..."** means that the machine has no such user, or that Tailscale's access rules refuse it.
@@ -69,7 +69,7 @@ One program per guest (k, 2026-12-24). A simple one is described in [guests/](gu
 | Container 110 | `pihole` | Debian 13 with Pi-hole | On `pve2`. `192.168.0.13` | 2 threads, 1 GB, 8 GB disk |
 | Container 112 | `nas` | Debian 13 with Samba: photos and files | On `pve`. `192.168.0.15` | 2 threads, 1 GB, 8 GB disk, 500 GB thin volume for the files, and the 4 TB disk |
 | Container 113 | `n8n` | Debian 13, unprivileged, with n8n 3.7.6 and its code runner in Docker: see [Automation](https://github.com/kkstr/Automation) | On `pve`. Home address from the modem, not reserved, and nothing answers there. The only way in is over Tailscale: `https://n8n`, with the rest of k's Tailscale name | 4 threads, 4 GB, 32 GB thin disk |
-| Container 114 | `games` | Alpine 3.24, unprivileged, with Minecraft 26.2 behind lazymc: see [GameServers](https://github.com/kkstr/GameServers) | On `pve2`. `192.168.0.17` | 8 threads, up to 8 GB, about 15 MB while it sleeps. 32 GB thin disk |
+| Container 114 | `games` | Alpine 3.24, unprivileged, with Minecraft 26.2 behind lazymc: see [GameServers](https://github.com/kkstr/GameServers) | On `pve`. `192.168.0.17` | 16 threads, up to 16 GB, about 15 MB while it sleeps. 32 GB thin disk |
 | VM 101 | `steamos` | For games from the main PC on the TV, with the RX 550. Not installed yet: see [guests/steamos](guests/steamos/README.md) | On `pve`. No fixed address yet | 6 threads, 8 GB, 64 GB thin disk. Off |
 
 VM 100 was a real machine, the OptiPlex, until 17:56 on 2026-12-24. It was copied file by file, so it kept its name, keys, Tailscale
@@ -85,10 +85,10 @@ flowchart LR
             VAULT["VM 100 vault: PDMLite"]
             NAS["Container 112 nas: Samba"]
             N8N["Container 113 n8n"]
+            GAMES["Container 114 games: Minecraft"]
         end
         subgraph PVE2["pve2"]
             HOLE["Container 110 pihole"]
-            GAMES["Container 114 games: Minecraft"]
         end
     end
     PC -->|"HTTPS over Tailscale"| N8N
@@ -102,10 +102,10 @@ flowchart LR
 
 **If one stops**
 
-- **`pve`:** the vault stops, and so do n8n and the photos and files on `nas`. Tried on 2026-12-25, when k had it off from about 12:33 to 14:20: the internet, names, Pi-hole
+- **`pve`:** the vault stops, and so do n8n, Minecraft and the photos and files on `nas`. Tried on 2026-12-25, when k had it off from about 12:33 to 14:20: the internet, names, Pi-hole
   and `pve2` carried on, and `vault` and `nas` came back by themselves. **But the Pi went off at the same moment,** so nothing watched, and `pve2` had no
   majority. It is plugged into the T630, because there is no other socket for it yet. k will change that later. Until then no email comes when `pve` goes off. Files that are checked out stay editable on the PC.
-- **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running. Minecraft stops too.
+- **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running.
 - **After a power cut,** `vault` starts when `pve` and either `pve2` or the Pi are back. If neither can be turned on, on `pve`:
   `bash /root/qdevice/qdevice-nodes.sh --alone`. `pvecm expected 1` no longer helps.
 - **`raspi`:** everything keeps working, with 2 of 3 votes, and nobody is told when something breaks.
