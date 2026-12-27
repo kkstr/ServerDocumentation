@@ -80,6 +80,7 @@ Set it to start at boot. **Never run two copies of `vault`:** they share address
 - **With a screen:** as `pve`, with the name `pve2` and `192.168.0.11/24`.
 - **Without one:** [scripts/headless-node](scripts/README.md#headless-node). Done on 2026-12-24, after a rehearsal in a VM. Then:
   the same update source as `pve`, all updates, a restart, and `passwd` over SSH, because nobody knows the installer's password.
+- **So that it turns on again after a power cut:** in its BIOS, **AC Recovery** on **Last Power State**. It was off until 2026-12-27. `pve` has the same in its iDRAC.
 - **Either way**, then steps 3 to 5 of `pve`: the key, Tailscale and SSH passwords off. Done for `pve2` on 2026-12-25. If the old `pve2` is
   still in Tailscale's list of machines, remove it there first, so that the name is free.
 

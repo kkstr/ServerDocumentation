@@ -108,6 +108,10 @@ flowchart LR
 - **`pve2`:** **Pi-hole stops, and with it the names in the house.** At `http://192.168.0.1`: **Settings > DNS IPv4 > DHCP > Apply**. The vault keeps running.
 - **After a power cut,** `vault` starts when `pve` and either `pve2` or the Pi are back. If neither can be turned on, on `pve`:
   `bash /root/qdevice/qdevice-nodes.sh --alone`. `pvecm expected 1` no longer helps.
+  **Tried on 2026-12-27:** k cut the power of both nodes and the Pi at 13:06:48, while the modem stayed on. Everything that starts by itself came back without
+  a fault. Counted from the cut: `pve2` and the Pi after 80 seconds, names after 2:12, `pve` after 2:44, PDMLite after 3:25, Minecraft and n8n after 3:55, and
+  `nas` last, after 4:29. After a sudden cut, Proxmox waits about 40 seconds for each disk of a container, and `nas` has two. **No email came:** the Pi was off
+  as well, and by the time it watched again nothing failed three times in a row.
 - **`raspi`:** everything keeps working, with 2 of 3 votes, and nobody is told when something breaks.
 
 ## Not decided or not done
